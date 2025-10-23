@@ -1,0 +1,61 @@
+version: '3.8'
+
+services:
+  postgres:
+    image: postgres:15
+    container_name: ask_wealth_postgres
+    environment:
+      POSTGRES_DB: ask_wealth_management
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    networks:
+      - ask_wealth_network
+
+  server:
+    build:
+      context: ./server
+      dockerfile: Dockerfile
+    container_name: ask_wealth_server
+    environment:
+      NODE_ENV: production
+      PORT: 3001
+      DB_HOST: postgres
+      DB_PORT: 5432
+      DB_NAME: ask_wealth_management
+      DB_USER: postgres
+      DB_PASSWORD: postgres
+      FRONTEND_URL: http://localhost:8100
+    ports:
+      - "3001:3001"
+    depends_on:
+      - postgres
+    networks:
+      - ask_wealth_network
+    volumes:
+      - ./server:/app
+      - /app/node_modules
+
+  client:
+    build:
+      context: ./client
+      dockerfile: Dockerfile
+    container_name: ask_wealth_client
+    environment:
+      REACT_APP_API_URL: http://localhost:3001
+    ports:
+      - "8100:80"
+    depends_on:
+      - server
+    networks:
+      - ask_wealth_network
+
+volumes:
+  postgres_data:
+
+networks:
+  ask_wealth_network:
+    driver: bridge

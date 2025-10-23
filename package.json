@@ -1,0 +1,20 @@
+{
+  "name": "ask-wealth-management",
+  "version": "1.0.0",
+  "description": "Wealth Management Portal with Azure Entra ID Authentication",
+  "main": "server/index.js",
+  "scripts": {
+    "dev": "concurrently \"npm run server:dev\" \"npm run client:dev\"",
+    "server:dev": "cd server && npm run dev",
+    "client:dev": "cd client && npm run start",
+    "build": "cd client && npm run build",
+    "start": "cd server && npm start"
+  },
+  "devDependencies": {
+    "concurrently": "^8.2.2"
+  },
+  "workspaces": [
+    "server",
+    "client"
+  ]
+}
